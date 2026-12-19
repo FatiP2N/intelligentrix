@@ -77,12 +77,13 @@ function renderBrand() {
   const h = $("siteName");
   if (h) h.innerHTML = acc && name.endsWith(acc) && acc !== name ? esc(name.slice(0, -acc.length)) + "<span>" + esc(acc) + "</span>" : esc(name);
   document.title = name + " · " + t("site.tagline");
+  const hb = document.querySelector(".brand .logo"); if (hb) { hb.title = t("tab.live"); hb.setAttribute("aria-label", name + " · " + t("tab.live")); }
   // optional logo image (site.json "logo"), shown before the name, or instead of it with "logoOnly": true
   const logo = SITE_CONFIG.logo, box = document.querySelector(".brand .logo");
   let img = document.getElementById("siteLogo");
   if (logo && box) {
     if (!img) { img = document.createElement("img"); img.id = "siteLogo"; img.className = "logo-img"; box.parentNode.insertBefore(img, box); }
-    img.src = logo; img.alt = name; img.style.height = (SITE_CONFIG.logoHeight || 44) + "px";
+    img.src = logo; img.alt = name; img.title = t("tab.live"); img.style.height = (SITE_CONFIG.logoHeight || 44) + "px";
     if (h) h.hidden = !!SITE_CONFIG.logoOnly;
     img.onerror = () => { img.remove(); if (h) h.hidden = false; };
   }
@@ -2305,6 +2306,18 @@ function setMode(m) {
   }
 }
 $("tabLive").addEventListener("click", () => setMode("live"));
+// The site logo and name always bring the visitor back to the live search, at the top of the page.
+{ const home = e => {
+    if (!e.target.closest("#siteLogo, .brand .logo")) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); window.scrollTo(0, 0);
+    if (MODE !== "live") setMode("live");
+  };
+  const brand = document.querySelector(".brand");
+  if (brand) { brand.addEventListener("click", home); brand.addEventListener("keydown", home); }
+  const box = document.querySelector(".brand .logo");
+  if (box) { box.setAttribute("role", "link"); box.tabIndex = 0; }
+}
 $("tabPat").addEventListener("click", () => setMode("pat"));
 $("tabFile").addEventListener("click", () => setMode("file"));
 $("tabAbout").addEventListener("click", () => setMode("about"));
@@ -2384,6 +2397,15 @@ async function renderFileInto(el, file, stillWanted) {
     el.innerHTML = `<div class="banner err">${esc(t("custom.err", { file, msg: e.message }))}</div>`;
   }
 }
+/* Pages embedded with <iframe class="auto-height" src="..."> (for example the SDG 17 project) send their
+   height with postMessage({type: "ix-height", h}); the frame then grows with its content, without an inner scrollbar. */
+window.addEventListener("message", e => {
+  const d = e.data;
+  if (!d || d.type !== "ix-height" || !(d.h > 0)) return;
+  document.querySelectorAll("iframe.auto-height").forEach(f => {
+    if (f.contentWindow === e.source) f.style.height = Math.min(Math.ceil(d.h) + 4, 30000) + "px";
+  });
+});
 /* World Bank charts inside custom pages, drawn by the site (no iframe, so no "429 too many requests"):
    <div class="wb-chart" data-indicator="GB.XPD.RSDV.GD.ZS" data-countries="MA,CA,FR,US" data-from="2000" data-per="million"></div>
    data-countries, data-from and data-per are optional; data-per="million" divides by population (per million people). */
