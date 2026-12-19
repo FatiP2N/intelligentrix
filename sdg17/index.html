@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicateur SDG 17 · SDG 17 indicator</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Spectral:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F5F6,#0d1a21);--panel:light-dark(#fff,#13252f);--ink:light-dark(#13222B,#e6eef1);--mute:light-dark(#566872,#9db0b9);
+--line:light-dark(#dbe3e7,#25404d);--main:light-dark(#1C6E8C,#5fb3d3);--deep:light-dark(#0f4a5f,#0a2a37);--second:light-dark(#B4741C,#e0a24c);
+--q1:light-dark(#0f4a5f,#8fd0ea);--q2:light-dark(#1C6E8C,#5fb3d3);--q3:light-dark(#4f97b3,#3a8aab);--q4:light-dark(#93c2d4,#2b6680);--q5:light-dark(#d3e6ee,#1e4658);--na:light-dark(#e6eaec,#1a2c35);--flat:light-dark(#c9d2d6,#4a5a62);
+--f-d:Spectral,Georgia,serif;--f-b:"IBM Plex Sans",system-ui,sans-serif;--f-m:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-b);overflow-x:clip}
+h1,h2,h3{font-family:var(--f-d);line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#fff;padding:36px 0 28px}
+header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;max-width:22ch}
+header p{color:#cfe3ea;max-width:68ch;margin:14px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:28px;margin-top:24px}
+.kpis div{font-size:14px;color:#cfe3ea}.kpis b{display:block;font:600 30px/1.1 var(--f-d);color:#fff}
+.bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.years{display:flex;gap:4px;overflow-x:auto;flex:1 1 420px;scrollbar-width:thin}
+button,input{font:inherit;color:inherit}
+.lang{margin-left:auto}
+.years button,.seg button,#play{flex:none;min-height:40px;padding:0 11px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-family:var(--f-m);font-size:14px}
+.years button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--panel)}
+#play{font-family:var(--f-b);font-weight:600;color:var(--main);border-color:var(--main)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--second);outline-offset:2px}
+.search{position:relative;flex:0 1 240px}
+.search input{width:100%;min-height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+.sugg{position:absolute;left:0;right:0;top:46px;background:var(--panel);border:1px solid var(--line);border-radius:8px;list-style:none;margin:0;padding:4px;max-height:260px;overflow:auto;box-shadow:0 8px 24px #0003}
+.sugg li{padding:8px 10px;border-radius:6px;cursor:pointer}.sugg li:hover,.sugg li[aria-selected=true]{background:var(--bg)}
+main{padding:22px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{font-size:24px}.card h3{font-size:19px;margin-bottom:6px}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+#map{height:clamp(260px,52vw,520px);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+#rank{list-style:none;margin:10px 0 0;padding:0;max-height:560px;overflow:auto}
+#rank li{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.4em 2.6em;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:14px}
+#rank li:hover,#rank li.on{background:var(--bg)}#rank li.on{outline:2px solid var(--main)}
+#rank .n{font-family:var(--f-m);color:var(--mute);text-align:right}
+#rank .t{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rank .t s{position:absolute;left:0;bottom:0;height:3px;background:var(--main);border-radius:2px;text-decoration:none}
+#rank .v{font-family:var(--f-m);text-align:right}
+.d{font-family:var(--f-m);font-size:12px;text-align:right}.up{color:light-dark(#2F7D5B,#6fcf9f)}.dn{color:light-dark(#b23a2a,#f08a7a)}
+.profile{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.phead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:end}
+.phead h2{font-size:clamp(28px,3.5vw,40px)}
+.big{font-size:14px;color:var(--mute)}.big b{display:block;font:600 30px/1.1 var(--f-d);color:var(--ink)}
+#trend{height:280px}
+.comp{display:grid;gap:10px;margin-top:10px}
+.comp .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.comp .row small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.track{height:12px;background:var(--bg);border-radius:6px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--main);border-radius:6px}
+.track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute);left:50%}
+.comp .row b{font-family:var(--f-m);font-weight:500;text-align:right}
+.sdgs{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:6px;margin-top:10px;max-width:900px}
+.sdgs div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font:600 16px var(--f-m);color:#fff;border:2px solid transparent}
+.sdgs div.off{background:transparent!important;color:var(--mute);border-color:var(--line);font-weight:400}
+#bump{height:460px}
+.wide{margin-top:18px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mute)}
+footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
+.tbl{max-height:0;overflow:hidden}
+@media(max-width:900px){.grid,.profile{grid-template-columns:minmax(0,1fr)}#rank{max-height:380px}.sdgs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:520px){.sdgs div{font-size:13px}.comp .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.embedded .lang{display:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1 data-t="h1"></h1>
+  <p data-t="lead"></p>
+  <div class="kpis">
+   <div><b>198</b><span data-t="k1"></span></div>
+   <div><b>5</b><span data-t="k2"></span></div>
+   <div><b>2015-2025</b><span data-t="k3"></span></div>
+   <div><b id="k-top">–</b><span data-t="k4"></span></div>
+  </div>
+ </div>
+</header>
+
+<div class="bar"><div class="wrap">
+ <button id="play" type="button"></button>
+ <div class="years" id="years" role="group" aria-label="Année"></div>
+ <div class="seg" role="group"><button type="button" data-m="q" aria-pressed="true" data-t="mq"></button> <button type="button" data-m="c" aria-pressed="false" data-t="mc"></button></div>
+ <div class="search"><input id="q" type="search" autocomplete="off"><ul class="sugg" id="sugg" hidden></ul></div>
+ <div class="seg lang" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" lang="fr">FR</button> <button type="button" data-l="en" lang="en">EN</button></div>
+</div></div>
+
+<main><div class="wrap">
+ <div class="grid">
+  <section class="card">
+   <h2 id="map-title"></h2>
+   <p class="sub" id="map-sub"></p>
+   <div id="map" role="img"></div>
+   <div class="legend" id="legend"></div>
+  </section>
+  <section class="card">
+   <h2 data-t="rk"></h2>
+   <p class="sub" id="rank-sub"></p>
+   <ol id="rank"></ol>
+  </section>
+ </div>
+
+ <section class="card profile" id="profile">
+  <div class="phead">
+   <h2 id="p-name">–</h2>
+   <div class="big"><b id="p-rank">–</b><span data-t="b1"></span></div>
+   <div class="big"><b id="p-score">–</b><span data-t="b2"></span></div>
+   <div class="big"><b id="p-delta">–</b><span data-t="b3"></span></div>
+   <div class="big"><b id="p-pubs">–</b><span data-t="b4"></span></div>
+  </div>
+  <div>
+   <h3 data-t="tr"></h3>
+   <p class="sub" data-t="trs"></p>
+   <div id="trend" role="img"></div>
+  </div>
+  <div>
+   <h3><span data-t="cp"></span>, <span id="p-year"></span></h3>
+   <p class="sub" data-t="cps"></p>
+   <div class="comp" id="comp"></div>
+  </div>
+  <div style="grid-column:1/-1">
+   <h3 data-t="sd"></h3>
+   <p class="sub"><span data-t="sds"></span> <span id="p-nsdg"></span></p>
+   <div class="sdgs" id="sdgs"></div>
+  </div>
+ </section>
+
+ <section class="card wide">
+  <h2 data-t="bp"></h2>
+  <p class="sub" data-t="bps"></p>
+  <div id="bump" role="img"></div>
+ </section>
+</div></main>
+
+<footer><div class="wrap">
+ <h3 data-t="me"></h3>
+ <p class="note" data-t="met"></p>
+ <p class="note" data-t="foot"></p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const SDGC=['#E5243B','#DDA63A','#4C9F38','#C5192D','#FF3A21','#26BDE2','#FCC30B','#A21942','#FD6925','#DD1367','#FD9D24','#BF8B2E','#3F7E44','#0A97D9','#56C02B','#00689D'];
+const T={
+fr:{h1:"Les Pays-Bas en tête de l'indicateur SDG 17 sur 2015-2025, l'Éthiopie et l'Ouganda dans le top 10",
+lead:"Score composite des partenariats scientifiques pour les Objectifs de développement durable : moyenne géométrique des rangs centiles de cinq indicateurs bibliométriques (complexité collaborative, accès ouvert, publications ODD 17, publications financées, impact des collaborations). Score de 0 à 1 ; 1 = meilleur pays sur les cinq.",
+k1:'pays classés',k2:'composantes',k3:'11 années + période',k4:'pays n° 1, période',play:'▶ Animer',pause:'❚❚ Pause',playL:'Animer les années',mq:'Quintiles',mc:'Évolution',seg:'Couleur de la carte',search:'Chercher un pays',years:'Année',
+rk:'Classement',b1:'rang',b2:'score',b3:'depuis 2015',b4:'publications collaboratives',
+tr:'Trajectoire du rang, 2015-2025',trs:'Plus haut = meilleur. La ligne pointillée indique le rang sur toute la période.',
+cp:'Les cinq composantes',cps:'Rang centile parmi les pays (1 = meilleur). Le trait marque la médiane.',
+sd:'ODD où le pays est spécialisé en collaboration',sds:"Case pleine : activité relative en copublications supérieure à la moyenne mondiale (RAI collaboratif > 1) l'année choisie. Ces spécialisations alimentent la complexité RCI.",
+bp:'Qui monte, qui descend : trajectoires du top 10',bps:"Rang annuel des dix premiers pays de l'année choisie. Survolez une ligne pour la suivre ; cliquez pour ouvrir le profil.",
+me:'Méthode',met:"Pour chaque année, chaque indicateur est converti en rang centile r = rang / n (1 = meilleur pays). Le score est la moyenne géométrique des rangs disponibles : RCI (Research Complexity Index, 2e vecteur propre de la matrice binaire pays × ODD des copublications), OAF (% de documents en accès ouvert), KW/TC (publications ODD 17 par mots-clés et topics de citation, pondérées par le nombre d'ODD actifs, log), FP (publications financées, log) et Collab-CNCI (impact normalisé des copublications, ignoré sous le seuil de publications). La colonne 2015-2025 recalcule tout sur la période entière. Robustesse : le classement tient quand on retire une composante (Spearman ρ ≥ {loo} avec l'indicateur complet, en moyenne sur les classements annuels), quand le RCI est remplacé par la métrique Fitness-Complexity (ρ = {fit} sur 2015-2025) et quand le RCI est calculé à partir du CRAI continu plutôt que de la matrice binaire CRAI > 1 (ρ = {crai} sur 2015-2025). Sources : Web of Science, InCites.",
+foot:"Données : SDG17_trend_synthetic.xlsx (version finale du 18/12/2026), méthode 2 : moyenne géométrique des rangs centiles. Fond de carte ECharts world ; les micro-États n'y figurent pas mais restent dans le classement.",
+mapT:'Score SDG 17, {y}',mapC:'Évolution du rang, 2015 → {y}',mapS:'Pays groupés en cinq quintiles de rang. Survolez pour le score, cliquez pour le profil.',mapSC:'Places gagnées (bleu) ou perdues (orange) depuis 2015. Cliquez pour le profil.',mapL:'Carte du monde du score SDG 17',
+q:['Top 20 %','20-40 %','40-60 %','60-80 %','80-100 %'],c:['+30 places et plus','+6 à +30','stable (±5)','−6 à −30','−30 et moins'],na:'pas de données',
+rankP:'Rang et score sur 2015-2025, variation de rang depuis 2015.',rankY:'Rang et score {y}, variation depuis {p}.',rank:'Rang',sc:'score',places:'places',
+nsdg:'{n} ODD sur 16 en {y}.',nsdgP:"Sur 2015-2025, l'intensité de la case indique le nombre d'années de spécialisation (sur 11).",spe:'spécialisé',nspe:'non spécialisé',speN:'spécialisé {n} années sur 11',period:'période : {r}',nd:'n.d.',
+comp:[['RCI','Complexité collaborative'],['OAF','Accès ouvert'],['KW/TC','Publications ODD 17'],['FP','Publications financées'],['Collab-CNCI','Impact des collaborations']],
+raw:['RCI {v}','{v} % en accès ouvert','{v} publications ODD 17','{v} publications financées','CNCI {v}'],sdg:'ODD',
+sdgn:['Pas de pauvreté','Faim zéro','Bonne santé et bien-être','Éducation de qualité','Égalité entre les sexes','Eau propre et assainissement','Énergie propre et abordable','Travail décent et croissance','Industrie, innovation et infrastructure','Inégalités réduites','Villes et communautés durables','Consommation et production responsables','Mesures relatives au climat','Vie aquatique','Vie terrestre','Paix, justice et institutions efficaces'],
+title:'Indicateur SDG 17'},
+en:{h1:'The Netherlands leads the SDG 17 indicator over 2015-2025, with Ethiopia and Uganda in the top 10',
+lead:'A composite score of scientific partnerships for the Sustainable Development Goals: the geometric mean of the percentile ranks of five bibliometric indicators (collaborative complexity, open access, SDG 17 publications, funded publications, collaboration impact). Score from 0 to 1; 1 = best country on all five.',
+k1:'countries ranked',k2:'components',k3:'11 years + period',k4:'no. 1 country, period',play:'▶ Play',pause:'❚❚ Pause',playL:'Play the years',mq:'Quintiles',mc:'Change',seg:'Map colour',search:'Search a country',years:'Year',
+rk:'Ranking',b1:'rank',b2:'score',b3:'since 2015',b4:'collaborative publications',
+tr:'Rank trajectory, 2015-2025',trs:'Higher = better. The dashed line shows the rank over the whole period.',
+cp:'The five components',cps:'Percentile rank among countries (1 = best). The tick marks the median.',
+sd:'SDGs in which the country specialises in collaboration',sds:'Filled tile: relative activity in co-publications above the world average (collaborative RAI > 1) in the selected year. These specialisations feed the RCI complexity.',
+bp:'Who rises, who falls: top 10 trajectories',bps:'Yearly rank of the ten leading countries of the selected year. Hover a line to follow it; click to open the profile.',
+me:'Method',met:'For each year, each indicator is turned into a percentile rank r = rank / n (1 = best country). The score is the geometric mean of the available ranks: RCI (Research Complexity Index, 2nd eigenvector of the binary country × SDG co-publication matrix), OAF (% open access documents), KW/TC (SDG 17 publications by keywords and citation topics, weighted by the number of active SDGs, log), FP (funded publications, log) and Collab-CNCI (normalised citation impact of co-publications, ignored below the publication threshold). The 2015-2025 column recomputes everything over the whole period. Robustness: the ranking holds when any single component is removed (Spearman ρ ≥ {loo} with the full indicator, averaged over the annual rankings), when the RCI is replaced by the Fitness-Complexity metric (ρ = {fit} over 2015-2025) and when the RCI is computed from the continuous CRAI instead of the binary CRAI > 1 matrix (ρ = {crai} over 2015-2025). Sources: Web of Science, InCites.',
+foot:'Data: SDG17_trend_synthetic.xlsx (final version, 18 Dec 2026), Method 2: geometric mean of percentile ranks. ECharts world base map; micro-states are not drawn but remain in the ranking.',
+mapT:'SDG 17 score, {y}',mapC:'Rank change, 2015 → {y}',mapS:'Countries grouped into five rank quintiles. Hover for the score, click for the profile.',mapSC:'Places gained (blue) or lost (orange) since 2015. Click for the profile.',mapL:'World map of the SDG 17 score',
+q:['Top 20%','20-40%','40-60%','60-80%','80-100%'],c:['+30 places or more','+6 to +30','stable (±5)','−6 to −30','−30 or less'],na:'no data',
+rankP:'Rank and score over 2015-2025, rank change since 2015.',rankY:'Rank and score {y}, change since {p}.',rank:'Rank',sc:'score',places:'places',
+nsdg:'{n} of 16 SDGs in {y}.',nsdgP:'Over 2015-2025, tile intensity shows the number of years of specialisation (out of 11).',spe:'specialised',nspe:'not specialised',speN:'specialised {n} years out of 11',period:'period: {r}',nd:'n/a',
+comp:[['RCI','Collaborative complexity'],['OAF','Open access'],['KW/TC','SDG 17 publications'],['FP','Funded publications'],['Collab-CNCI','Collaboration impact']],
+raw:['RCI {v}','{v}% open access','{v} SDG 17 publications','{v} funded publications','CNCI {v}'],sdg:'SDG',
+sdgn:['No poverty','Zero hunger','Good health and well-being','Quality education','Gender equality','Clean water and sanitation','Affordable and clean energy','Decent work and economic growth','Industry, innovation and infrastructure','Reduced inequalities','Sustainable cities and communities','Responsible consumption and production','Climate action','Life below water','Life on land','Peace, justice and strong institutions'],
+title:'SDG 17 indicator'}};
+let L=/^#en$/i.test(location.hash)?'en':'fr',t=T[L];
+const tt=(k,o={})=>t[k].replace(/\{(\w+)\}/g,(_,x)=>o[x]);
+const nm=c=>L==='fr'?c.f:c.n;
+let D,Y,C,yi=11,sel=null,mode='q',map,trend,bump,timer=null,nf;
+const fmt=v=>v==null?'–':v.toLocaleString(L==='fr'?'fr-FR':'en-GB',{minimumFractionDigits:3,maximumFractionDigits:3});
+const f2=v=>v.toLocaleString(L==='fr'?'fr-FR':'en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('world.json').then(r=>r.json())]).then(([d,w])=>{echarts.registerMap('world',w);D=d;Y=d.years;C=d.c;init()});
+
+function texts(){
+ t=T[L];nf=new Intl.NumberFormat(L==='fr'?'fr-FR':'en-GB');
+ document.documentElement.lang=L;document.title=t.title;
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=e.dataset.t==='met'?tt('met',{loo:f2(D.rob.loo),fit:f2(D.rob.fit),crai:f2(D.rob.crai)}):t[e.dataset.t]});
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ $('q').placeholder=t.search;$('q').setAttribute('aria-label',t.search);$('years').setAttribute('aria-label',t.years);document.querySelector('.seg').setAttribute('aria-label',t.seg);
+ $('play').textContent=timer?t.pause:t.play;$('play').setAttribute('aria-label',t.playL);$('map').setAttribute('aria-label',t.mapL);
+ $('k-top').textContent=nm(C.find(c=>c.r[11]===1));
+}
+function setLang(l){if(l===L)return;L=l;try{history.replaceState(null,'','#'+l)}catch(e){location.hash=l}texts();redraw();drawRank()}
+
+function init(){
+ $('years').innerHTML=Y.map((y,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===yi}">${y==='2015-2025'?'2015-25':y}</button>`).join('');
+ $('years').onclick=e=>{const b=e.target.closest('button');if(b){stop();setYear(+b.dataset.i)}};
+ document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.seg [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()};
+ document.querySelector('.lang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+ addEventListener('hashchange',()=>{const h=location.hash.slice(1).toLowerCase();if(h==='en'||h==='fr')setLang(h)});
+ $('play').onclick=()=>timer?stop():play();
+ map=echarts.init($('map'));trend=echarts.init($('trend'));bump=echarts.init($('bump'));
+ map.on('click',p=>{const c=C.find(c=>c.m===p.name&&c.s[yi]!=null)||C.find(c=>c.m===p.name);if(c)select(c)});
+ bump.on('click',p=>{const c=C[+p.seriesId];if(c)select(c)});
+ const ro=new ResizeObserver(()=>{map.resize();trend.resize();bump.resize()});ro.observe(document.body);
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+ new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ texts();search();
+ sel=C.find(c=>c.r[11]===1);setYear(yi);
+}
+function redraw(){drawMap();drawProfile();drawBump()}
+function setYear(i){yi=i;document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));redraw();drawRank()}
+function play(){timer=1;$('play').textContent=t.pause;if(yi>=10)setYear(0);timer=setInterval(()=>{if(yi>=10){stop();return}setYear(yi+1)},1100)}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=t.play}
+const ranked=()=>C.filter(c=>c.r[yi]!=null).sort((a,b)=>a.r[yi]-b.r[yi]);
+const prevI=()=>yi===11?0:yi-1;
+const quint=(r,n)=>Math.min(4,Math.floor((r-1)/n*5));
+const tip=()=>({backgroundColor:css('--panel'),borderColor:css('--line'),textStyle:{color:css('--ink'),fontFamily:'IBM Plex Sans'}});
+
+function drawMap(){
+ const n=ranked().length,qc=['--q1','--q2','--q3','--q4','--q5'].map(css);
+ const data=[],seen={};
+ for(const c of C){if(!c.m||c.r[yi]==null||seen[c.m])continue;seen[c.m]=1;
+  let v;if(mode==='q')v=quint(c.r[yi],n);else{const a=c.r[0],b=c.r[yi===11?10:yi];v=a==null||b==null?null:a-b}
+  data.push({name:c.m,value:v,c})}
+ const na=css('--na'),line=css('--panel');
+ const div=['#b4541c','#e2a66a',css('--flat'),'#7fb6cc','#1C6E8C'];
+ const vm=mode==='q'?{type:'piecewise',show:false,pieces:[0,1,2,3,4].map(i=>({value:i,color:qc[i]}))}
+  :{type:'piecewise',show:false,pieces:[{lt:-30,color:div[0]},{gte:-30,lt:-5,color:div[1]},{gte:-5,lte:5,color:div[2]},{gt:5,lte:30,color:div[3]},{gt:30,color:div[4]}]};
+ const pv=Y[yi===11?10:yi];
+ $('map-title').textContent=mode==='q'?tt('mapT',{y:Y[yi]}):tt('mapC',{y:pv});
+ $('map-sub').textContent=mode==='q'?t.mapS:t.mapSC;
+ $('legend').innerHTML=(mode==='q'?t.q.map((l,i)=>[qc[i],l]):t.c.map((l,i)=>[div[4-i],l])).concat([[na,t.na]]).map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('');
+ map.setOption({tooltip:{trigger:'item',confine:true,...tip(),
+  formatter:p=>{const c=p.data&&p.data.c;if(!c)return t.na;
+   const k=yi===11?10:yi;return `<b>${esc(nm(c))}</b><br>${t.rank} ${c.r[yi]} / ${n} · ${t.sc} ${fmt(c.s[yi])}<br><span style="opacity:.7">2015 : ${c.r[0]??'–'} → ${Y[k]} : ${c.r[k]??'–'}</span>`}},
+  visualMap:vm,
+  series:[{type:'map',map:'world',roam:true,scaleLimit:{min:1,max:8},zoom:1.15,center:[12,12],itemStyle:{areaColor:na,borderColor:line,borderWidth:.6},
+   emphasis:{label:{show:false},itemStyle:{areaColor:css('--second')}},select:{disabled:true},
+   data:data.map(d=>d.c===sel?{...d,itemStyle:{borderColor:css('--second'),borderWidth:2}}:d)}]},true);
+}
+function drawRank(){
+ const r=ranked(),p=prevI(),max=r[0].s[yi];
+ $('rank-sub').textContent=yi===11?t.rankP:tt('rankY',{y:Y[yi],p:yi?Y[p]:'–'});
+ $('rank').innerHTML=r.map(c=>{const d=yi===0||c.r[p]==null?null:c.r[p]-c.r[yi];
+  return `<li data-i="${C.indexOf(c)}" class="${c===sel?'on':''}"><span class="n">${c.r[yi]}</span><span class="t">${esc(nm(c))}<s style="width:${(c.s[yi]/max*100).toFixed(1)}%"></s></span><span class="v">${fmt(c.s[yi])}</span><span class="d ${d>0?'up':d<0?'dn':''}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></li>`}).join('');
+ $('rank').onclick=e=>{const li=e.target.closest('li');if(li)select(C[+li.dataset.i],true)};
+}
+function select(c,keep){sel=c;drawMap();drawProfile();drawRank();
+ const li=document.querySelector('#rank li.on');if(li&&!keep)li.scrollIntoView({block:'nearest'});
+ if(!keep)$('profile').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function drawProfile(){
+ const c=sel,n=ranked().length,k=yi===11?10:yi;
+ $('p-name').textContent=nm(c);$('p-rank').textContent=c.r[yi]==null?'–':`${c.r[yi]} / ${n}`;$('p-score').textContent=fmt(c.s[yi]);
+ const d=c.r[0]!=null&&c.r[k]!=null?c.r[0]-c.r[k]:null;
+ $('p-delta').innerHTML=d==null?'–':`<span class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d} ${t.places}</span>`;
+ $('p-pubs').textContent=c.p[yi]==null?'–':nf.format(c.p[yi]);
+ $('p-year').textContent=Y[yi];
+ const kv=c.k[yi]||[],vals=[c.rci[yi]==null?null:f2(c.rci[yi]),c.oaf[yi]==null?null:nf.format(Math.round(c.oaf[yi])),c.kw[yi]==null?null:nf.format(c.kw[yi]),c.fp[yi]==null?null:nf.format(c.fp[yi]),c.cnci[yi]==null?null:f2(c.cnci[yi])];
+ $('comp').innerHTML=t.comp.map(([a,b],i)=>`<div class="row"><span>${b}<small>${a}${vals[i]==null?'':' · '+esc(t.raw[i].replace('{v}',vals[i]))}</small></span><span class="track"><i style="width:${kv[i]??0}%"></i><u></u></span><b>${kv[i]==null?t.nd:f2(kv[i]/100)}</b></div>`).join('');
+ if(yi<11){const g=c.g[yi]||'';
+  $('sdgs').innerHTML=SDGC.map((col,i)=>{const on=g[i]==='1';return `<div class="${on?'':'off'}" style="background:${col}" title="${t.sdg} ${i+1} : ${esc(t.sdgn[i])} · ${on?t.spe:t.nspe}">${i+1}</div>`}).join('');
+  $('p-nsdg').textContent=tt('nsdg',{n:[...g].filter(x=>x==='1').length,y:Y[yi]});
+ }else{const cnt=SDGC.map((_,i)=>c.g.filter(g=>g&&g[i]==='1').length);
+  $('sdgs').innerHTML=SDGC.map((col,i)=>`<div class="${cnt[i]?'':'off'}" style="background:${col};opacity:${cnt[i]?(.25+.75*cnt[i]/11).toFixed(2):1}" title="${t.sdg} ${i+1} : ${esc(t.sdgn[i])} · ${tt('speN',{n:cnt[i]})}">${i+1}</div>`).join('');
+  $('p-nsdg').textContent=t.nsdgP;}
+ const mute=css('--mute'),line=css('--line'),main=css('--main');
+ trend.setOption({grid:{left:44,right:16,top:16,bottom:28},
+  tooltip:{trigger:'axis',...tip(),formatter:p=>{const i=p[0].dataIndex;return `<b>${Y[i]}</b><br>${t.rank} ${c.r[i]??'–'} · ${t.sc} ${fmt(c.s[i])}`}},
+  xAxis:{type:'category',data:Y.slice(0,11),axisLine:{lineStyle:{color:line}},axisLabel:{color:mute},axisTick:{show:false}},
+  yAxis:{type:'value',inverse:true,min:1,max:v=>Math.min(n,Math.ceil((v.max+10)/20)*20),axisLabel:{color:mute},splitLine:{lineStyle:{color:line}}},
+  series:[{type:'line',data:c.r.slice(0,11),symbolSize:8,lineStyle:{width:2,color:main},itemStyle:{color:main},
+   markLine:c.r[11]==null?undefined:{symbol:'none',silent:true,data:[{yAxis:c.r[11]}],lineStyle:{color:css('--second'),type:'dashed',width:1.5},label:{formatter:tt('period',{r:c.r[11]}),color:css('--second'),position:'insideEndTop'}},
+   markPoint:yi<11?{symbol:'circle',symbolSize:14,data:[{coord:[yi,c.r[yi]]}],itemStyle:{color:css('--second'),borderColor:css('--panel'),borderWidth:2},label:{show:false}}:undefined}]},true);
+}
+function drawBump(){
+ const k=yi,top=C.filter(c=>c.r[k]!=null&&c.r[k]<=10).sort((a,b)=>a.r[k]-b.r[k]);
+ const pal=['#1C6E8C','#B4741C','#2F7D5B','#8a4f9e','#c0392b','#4f97b3','#7a6a1c','#d16ba5','#3b5bdb','#5c6b73'];
+ const mute=css('--mute'),line=css('--line'),ink=css('--ink');
+ bump.setOption({grid:{left:40,right:170,top:14,bottom:28},
+  tooltip:{trigger:'item',...tip(),formatter:p=>`<b>${esc(p.seriesName)}</b><br>${Y[p.dataIndex]} : ${t.rank} ${p.value}`},
+  xAxis:{type:'category',data:Y.slice(0,11),boundaryGap:false,axisLine:{lineStyle:{color:line}},axisLabel:{color:mute},axisTick:{show:false}},
+  yAxis:{type:'value',inverse:true,min:1,max:v=>Math.ceil(v.max/5)*5,axisLabel:{color:mute},splitLine:{lineStyle:{color:line}}},
+  series:top.map((c,i)=>({id:String(C.indexOf(c)),name:nm(c),type:'line',data:c.r.slice(0,11),symbolSize:8,emphasis:{focus:'series',lineStyle:{width:4}},blur:{lineStyle:{opacity:.15},itemStyle:{opacity:.15}},
+   lineStyle:{width:2,color:pal[i]},itemStyle:{color:pal[i],borderColor:css('--panel'),borderWidth:1.5},
+   endLabel:{show:true,formatter:`${c.r[k]}. ${nm(c)}`,color:ink,fontSize:12,fontFamily:'IBM Plex Sans'},labelLayout:{moveOverlap:'shiftY'}}))},true);
+}
+function search(){
+ const q=$('q'),s=$('sugg');let hits=[],a=0;
+ const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const show=()=>{s.hidden=!hits.length;s.innerHTML=hits.map((c,i)=>`<li role="option" data-i="${i}" aria-selected="${i===a}">${esc(nm(c))}</li>`).join('')};
+ q.oninput=()=>{const x=norm(q.value.trim());a=0;hits=x?C.filter(c=>norm(c.n).includes(x)||norm(c.f).includes(x)).slice(0,8):[];show()};
+ q.onkeydown=e=>{if(e.key==='ArrowDown'){a=Math.min(a+1,hits.length-1);show();e.preventDefault()}else if(e.key==='ArrowUp'){a=Math.max(a-1,0);show();e.preventDefault()}else if(e.key==='Enter'&&hits[a]){pick(hits[a])}else if(e.key==='Escape'){hits=[];show()}};
+ s.onmousedown=e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(hits[+li.dataset.i])}};
+ q.onblur=()=>setTimeout(()=>{hits=[];show()},100);
+ const pick=c=>{q.value='';hits=[];show();select(c)};
+}
+}
+</script>
+<script>
+/* Inside the Intelligentrix site: the site's FR/EN buttons choose the language, and the page reports its height. */
+(() => {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("embedded");
+  let last = 0;
+  const send = () => { const h = document.documentElement.scrollHeight; if (Math.abs(h - last) > 2) { last = h; window.parent.postMessage({ type: "ix-height", h }, "*"); } };
+  new ResizeObserver(send).observe(document.body);
+  addEventListener("load", send); setInterval(send, 1500);
+})();
+</script>
+</body>
+</html>
