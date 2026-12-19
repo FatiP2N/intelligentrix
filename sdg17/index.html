@@ -20,11 +20,14 @@ h1,h2,h3{font-family:var(--f-d);line-height:1.1;margin:0}
 header{background:var(--deep);color:#fff;padding:36px 0 28px}
 header h1{font-size:clamp(30px,4.4vw,60px);line-height:1.05;max-width:22ch}
 header p{color:#cfe3ea;max-width:68ch;margin:14px 0 0}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.hd-logo{width:clamp(130px,15vw,230px);aspect-ratio:1;object-fit:contain;border-radius:50%;background:#fff;padding:clamp(8px,1vw,14px);box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+@media(max-width:640px){.hd{grid-template-columns:minmax(0,1fr)}.hd-logo{display:none}}
 .kpis{display:flex;flex-wrap:wrap;gap:28px;margin-top:24px}
 .kpis div{font-size:14px;color:#cfe3ea}.kpis b{display:block;font:600 30px/1.1 var(--f-d);color:#fff}
 .bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
-.years{display:flex;gap:4px;overflow-x:auto;flex:1 1 420px;scrollbar-width:thin}
+.years{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 420px;min-width:0}
 button,input{font:inherit;color:inherit}
 .lang{margin-left:auto}
 .years button,.seg button,#play{flex:none;min-height:40px;padding:0 11px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-family:var(--f-m);font-size:14px}
@@ -68,7 +71,7 @@ main{padding:22px 0 40px}
 .sdgs div.off{background:transparent!important;color:var(--mute);border-color:var(--line);font-weight:400}
 #bump{height:460px}
 .wide{margin-top:18px}
-.note{font-size:14px;color:var(--mute);max-width:80ch}
+.note{font-size:14px;color:var(--mute);max-width:none}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mute)}
 footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
 .tbl{max-height:0;overflow:hidden}
@@ -80,7 +83,8 @@ footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
 </head>
 <body>
 <header>
- <div class="wrap">
+ <div class="wrap hd">
+  <div class="hd-text">
   <h1 data-t="h1"></h1>
   <p data-t="lead"></p>
   <div class="kpis">
@@ -89,6 +93,8 @@ footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
    <div><b>2015-2025</b><span data-t="k3"></span></div>
    <div><b id="k-top">–</b><span data-t="k4"></span></div>
   </div>
+  </div>
+  <img class="hd-logo" src="../images/logo.png" alt="Intelligentrix" onerror="this.remove()">
  </div>
 </header>
 
