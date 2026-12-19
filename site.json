@@ -22,10 +22,10 @@
   "hideTabs": [],
   "tabs": [
     {
-      "id": "ressources",
+      "id": "sdg17",
       "title": {
-        "fr": "Ressources",
-        "en": "Resources"
+        "fr": "Projet ODD17",
+        "en": "SDG17 Project"
       },
       "file": {
         "fr": "pages/ressources.md",
