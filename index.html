@@ -46,7 +46,9 @@ button,input,select{font:inherit;color:inherit}
 .brand h1 span{color:var(--accent)}
 .logo-img{display:block;width:auto;max-width:60vw;object-fit:contain;flex:none}
 .brand .logo-img+.logo{margin-left:-4px}
-.logo{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.logo{display:flex;flex-direction:column;line-height:1.1;min-width:0;cursor:pointer}
+.logo-img{cursor:pointer}
+.logo:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .logo .tagline{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px;font-weight:500}
 .tabs{display:flex;flex-wrap:wrap;max-width:100%;min-width:0;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:2px}
 .tabs button{background:none;border:0;border-radius:4px;padding:5px 12px;cursor:pointer;font-size:.85rem;color:var(--muted)}
@@ -1315,12 +1317,13 @@ function renderBrand() {
   const h = $("siteName");
   if (h) h.innerHTML = acc && name.endsWith(acc) && acc !== name ? esc(name.slice(0, -acc.length)) + "<span>" + esc(acc) + "</span>" : esc(name);
   document.title = name + " · " + t("site.tagline");
+  const hb = document.querySelector(".brand .logo"); if (hb) { hb.title = t("tab.live"); hb.setAttribute("aria-label", name + " · " + t("tab.live")); }
   // optional logo image (site.json "logo"), shown before the name, or instead of it with "logoOnly": true
   const logo = SITE_CONFIG.logo, box = document.querySelector(".brand .logo");
   let img = document.getElementById("siteLogo");
   if (logo && box) {
     if (!img) { img = document.createElement("img"); img.id = "siteLogo"; img.className = "logo-img"; box.parentNode.insertBefore(img, box); }
-    img.src = logo; img.alt = name; img.style.height = (SITE_CONFIG.logoHeight || 44) + "px";
+    img.src = logo; img.alt = name; img.title = t("tab.live"); img.style.height = (SITE_CONFIG.logoHeight || 44) + "px";
     if (h) h.hidden = !!SITE_CONFIG.logoOnly;
     img.onerror = () => { img.remove(); if (h) h.hidden = false; };
   }
@@ -3543,6 +3546,18 @@ function setMode(m) {
   }
 }
 $("tabLive").addEventListener("click", () => setMode("live"));
+// The site logo and name always bring the visitor back to the live search, at the top of the page.
+{ const home = e => {
+    if (!e.target.closest("#siteLogo, .brand .logo")) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); window.scrollTo(0, 0);
+    if (MODE !== "live") setMode("live");
+  };
+  const brand = document.querySelector(".brand");
+  if (brand) { brand.addEventListener("click", home); brand.addEventListener("keydown", home); }
+  const box = document.querySelector(".brand .logo");
+  if (box) { box.setAttribute("role", "link"); box.tabIndex = 0; }
+}
 $("tabPat").addEventListener("click", () => setMode("pat"));
 $("tabFile").addEventListener("click", () => setMode("file"));
 $("tabAbout").addEventListener("click", () => setMode("about"));
